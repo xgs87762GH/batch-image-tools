@@ -83,8 +83,14 @@ export interface RotateOptions extends BaseProcessOptions {
 
 export interface CropOptions extends BaseProcessOptions {
   tool: 'crop'
+  cropMode: 'ratio' | 'manual'
   cropRatioW: number
   cropRatioH: number
+  /** 相对原图的裁剪框，取值 0–1 */
+  cropLeft: number
+  cropTop: number
+  cropWidth: number
+  cropHeight: number
   format: ImageFormat
   quality: number
 }

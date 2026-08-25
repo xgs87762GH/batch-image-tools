@@ -1,10 +1,10 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const sharp = require('../lib/sharp-loader')
-const { getExtension } = require('../lib/paths')
-const { collectImagesFromPaths } = require('../lib/collect')
-const { processOneImage } = require('./single')
-const { processMerge } = require('./merge')
+const sharp = require('./lib/sharp-loader')
+const { getExtension, isImageFile } = require('./lib/paths')
+const { collectImagesFromPaths } = require('./lib/collect')
+const { processOneImage } = require('./processors/single')
+const { processMerge } = require('./processors/merge')
 
 function saveBase64Image(base64Url) {
   const match = /^data:image\/([a-z0-9+]+);base64,/i.exec(base64Url)
@@ -19,7 +19,7 @@ function saveBase64Image(base64Url) {
 }
 
 window.services = {
-  isImageFile: require('../lib/paths').isImageFile,
+  isImageFile,
   collectImages: (paths, recursive = true) => collectImagesFromPaths(paths, recursive),
   saveBase64Image,
 

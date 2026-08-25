@@ -1,4 +1,4 @@
-import type { ToolId, ToolOptions } from '../../types'
+import type { ImageItem, ToolId, ToolOptions } from '../../types'
 import CompressPanel from './CompressPanel'
 import ConvertPanel from './ConvertPanel'
 import CropPanel from './CropPanel'
@@ -11,6 +11,7 @@ import WatermarkPanel from './WatermarkPanel'
 interface ToolPanelProps {
   activeTool: ToolId
   options: ToolOptions
+  previewImage?: ImageItem | null
   disabled?: boolean
   onChange: (options: ToolOptions) => void
   onPickOutputDir: () => void
@@ -20,6 +21,7 @@ interface ToolPanelProps {
 export default function ToolPanel({
   activeTool,
   options,
+  previewImage,
   disabled,
   onChange,
   onPickOutputDir,
@@ -66,6 +68,7 @@ export default function ToolPanel({
       return (
         <CropPanel
           options={options as Extract<ToolOptions, { tool: 'crop' }>}
+          previewImage={previewImage}
           disabled={disabled}
           onChange={onChange}
           onPickOutputDir={onPickOutputDir}

@@ -130,6 +130,7 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
             <ToolPanel
               activeTool={activeTool}
               options={activeOptions}
+              previewImage={images[0] || null}
               disabled={processing}
               onChange={updateOptions}
               onPickOutputDir={pickOutputDir}

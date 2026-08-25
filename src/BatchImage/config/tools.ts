@@ -111,8 +111,13 @@ export function createDefaultOptions(tool: ToolId): ToolOptions {
     case 'crop':
       return {
         tool: 'crop',
+        cropMode: 'manual',
         cropRatioW: 1,
         cropRatioH: 1,
+        cropLeft: 0.1,
+        cropTop: 0.1,
+        cropWidth: 0.8,
+        cropHeight: 0.8,
         format: 'original',
         quality: 90,
         ...baseOutput

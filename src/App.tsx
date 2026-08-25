@@ -18,7 +18,7 @@ export default function App() {
 
     ztools.onPluginEnter((action) => {
       setEnterAction(action as EnterAction)
-      ztools.setExpendHeight(680)
+      ztools.setExpendHeight(720)
     })
     ztools.onPluginOut(() => {
       setEnterAction(import.meta.env.DEV ? DEV_ENTER_ACTION : {})

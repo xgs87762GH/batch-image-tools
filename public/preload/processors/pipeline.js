@@ -62,9 +62,25 @@ async function applyRotateFlip(writer, options) {
 }
 
 async function applyCrop(writer, meta, options) {
+  if (!meta.width || !meta.height) return writer
+
+  const mode = options.cropMode || 'ratio'
+
+  if (mode === 'manual') {
+    const left = Math.max(0, Math.round((Number(options.cropLeft) || 0) * meta.width))
+    const top = Math.max(0, Math.round((Number(options.cropTop) || 0) * meta.height))
+    let width = Math.round((Number(options.cropWidth) || 1) * meta.width)
+    let height = Math.round((Number(options.cropHeight) || 1) * meta.height)
+
+    width = Math.max(1, Math.min(width, meta.width - left))
+    height = Math.max(1, Math.min(height, meta.height - top))
+
+    return writer.extract({ left, top, width, height })
+  }
+
   const ratioW = Number(options.cropRatioW) || 0
   const ratioH = Number(options.cropRatioH) || 0
-  if (!ratioW || !ratioH || !meta.width || !meta.height) return writer
+  if (!ratioW || !ratioH) return writer
 
   const targetRatio = ratioW / ratioH
   const currentRatio = meta.width / meta.height

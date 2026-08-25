@@ -13,6 +13,10 @@ export function useImageQueue(enterAction: EnterAction) {
       setError('')
       setLoading(true)
       try {
+        if (!window.services?.collectImages) {
+          throw new Error('图片服务未就绪，请重新导入插件或重启 ZTools')
+        }
+
         const collected = window.services.collectImages(paths, recursive)
         if (collected.length === 0) {
           setImages([])
@@ -27,7 +31,6 @@ export function useImageQueue(enterAction: EnterAction) {
           items.push({ ...info, thumb })
         }
         setImages(items)
-        window.ztools.setExpendHeight(Math.min(680, 220 + Math.min(items.length, 12) * 28))
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         setError(message)
