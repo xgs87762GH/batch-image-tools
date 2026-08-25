@@ -8,6 +8,7 @@ import { useBatchProcess } from './hooks/useBatchProcess'
 import { useImageQueue } from './hooks/useImageQueue'
 import type { EnterAction, ToolId, ToolOptions } from './types'
 import { formatBytes, pathBasename, savingsPercent } from './utils'
+import { pickDirectory, pickImageFiles, pickImageFolder, pickWatermarkImage } from './utils/filePicker'
 import './index.css'
 
 export type { EnterAction } from './types'
@@ -50,49 +51,30 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
     setOptionsMap((prev) => ({ ...prev, [next.tool]: next }))
   }, [])
 
-  const pickOutputDir = useCallback(() => {
-    const folders = window.ztools.showOpenDialog({
-      title: '选择输出目录',
-      properties: ['openDirectory']
-    })
-    if (!folders || folders.length === 0) return
-    updateOptions({ ...activeOptions, outputDir: folders[0] })
+  const pickOutputDir = useCallback(async () => {
+    const dir = await pickDirectory('选择输出目录')
+    if (!dir) return
+    updateOptions({ ...activeOptions, outputDir: dir })
   }, [activeOptions, updateOptions])
 
-  const pickWatermarkImage = useCallback(() => {
-    const files = window.ztools.showOpenDialog({
-      title: '选择水印图片',
-      properties: ['openFile'],
-      filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp'] }]
-    })
-    if (!files || files.length === 0) return
+  const handlePickWatermarkImage = useCallback(async () => {
+    const filePath = await pickWatermarkImage()
+    if (!filePath) return
     if (activeOptions.tool === 'watermark') {
-      updateOptions({ ...activeOptions, watermarkImagePath: files[0] })
+      updateOptions({ ...activeOptions, watermarkImagePath: filePath })
     }
   }, [activeOptions, updateOptions])
 
-  const handlePickFiles = () => {
-    const files = window.ztools.showOpenDialog({
-      title: '选择图片',
-      properties: ['openFile', 'multiSelections'],
-      filters: [
-        {
-          name: '图片',
-          extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'avif', 'svg', 'ico']
-        }
-      ]
-    })
-    if (!files || files.length === 0) return
+  const handlePickFiles = async () => {
+    const files = await pickImageFiles()
+    if (!files) return
     loadImages(files)
   }
 
-  const handlePickFolder = () => {
-    const folders = window.ztools.showOpenDialog({
-      title: '选择文件夹',
-      properties: ['openDirectory']
-    })
-    if (!folders || folders.length === 0) return
-    loadImages(folders)
+  const handlePickFolder = async () => {
+    const paths = await pickImageFolder()
+    if (!paths) return
+    loadImages(paths)
   }
 
   const handleProcess = async () => {
@@ -151,7 +133,7 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
               disabled={processing}
               onChange={updateOptions}
               onPickOutputDir={pickOutputDir}
-              onPickWatermarkImage={pickWatermarkImage}
+              onPickWatermarkImage={handlePickWatermarkImage}
             />
           </section>
 

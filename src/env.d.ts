@@ -14,6 +14,10 @@ interface Services {
 }
 
 declare global {
+  interface ZToolsApi {
+    getPathForFile(file: File): string
+  }
+
   interface Window {
     services: Services
   }
