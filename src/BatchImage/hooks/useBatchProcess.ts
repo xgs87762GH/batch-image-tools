@@ -8,6 +8,12 @@ export function useBatchProcess() {
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<ProcessResult[]>([])
 
+  const reset = useCallback(() => {
+    setProcessing(false)
+    setProgress(0)
+    setResults([])
+  }, [])
+
   const runProcess = useCallback(async (imagePaths: string[], options: ToolOptions) => {
     const tool = getToolDefinition(options.tool)
 
@@ -15,12 +21,16 @@ export function useBatchProcess() {
       return { ok: false, message: `当前功能至少需要 ${tool.minImages} 张图片` }
     }
 
-    if (options.outputMode === 'output-dir' && !options.outputDir) {
+    if (options.tool !== 'rename' && options.outputMode === 'output-dir' && !options.outputDir) {
       return { ok: false, message: '请选择输出目录' }
     }
 
     if (options.tool === 'watermark' && options.watermarkType === 'image' && !options.watermarkImagePath) {
       return { ok: false, message: '请选择水印图片' }
+    }
+
+    if (options.tool === 'rename' && options.renameMode === 'replace' && !options.findText) {
+      return { ok: false, message: '请填写查找内容' }
     }
 
     setProcessing(true)
@@ -40,7 +50,10 @@ export function useBatchProcess() {
 
       const batchResults: ProcessResult[] = []
       for (let i = 0; i < imagePaths.length; i++) {
-        const result = await window.services.processOne(imagePaths[i], options)
+        const result =
+          options.tool === 'rename'
+            ? await window.services.renameOne(imagePaths[i], options, i)
+            : await window.services.processOne(imagePaths[i], options)
         batchResults.push(result)
         setProgress(Math.round(((i + 1) / imagePaths.length) * 100))
       }
@@ -52,11 +65,14 @@ export function useBatchProcess() {
         return sum + (item.inputSize - item.outputSize)
       }, 0)
 
-      window.ztools.showNotification(
-        `处理完成：${successCount}/${batchResults.length} 张成功` +
-          (totalSaved > 0 ? `，节省 ${formatBytes(totalSaved)}` : '')
-      )
-      return { ok: successCount > 0 }
+      const notify =
+        options.tool === 'rename'
+          ? `重命名完成：${successCount}/${batchResults.length} 张成功`
+          : `处理完成：${successCount}/${batchResults.length} 张成功` +
+            (totalSaved > 0 ? `，节省 ${formatBytes(totalSaved)}` : '')
+
+      window.ztools.showNotification(notify)
+      return { ok: successCount > 0, results: batchResults }
     } finally {
       setProcessing(false)
     }
@@ -67,6 +83,7 @@ export function useBatchProcess() {
     progress,
     results,
     setResults,
+    reset,
     runProcess
   }
 }

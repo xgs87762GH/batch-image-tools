@@ -7,6 +7,9 @@ export type ToolId =
   | 'watermark'
   | 'style'
   | 'merge'
+  | 'rename'
+
+export type RenameMode = 'sequence' | 'replace'
 
 export type OutputMode = 'same-folder' | 'overwrite' | 'output-dir'
 
@@ -129,6 +132,18 @@ export interface MergeOptions extends BaseProcessOptions {
   quality: number
 }
 
+/** 原地重命名；outputMode/suffix 仅占位以兼容统一处理入口 */
+export interface RenameOptions extends BaseProcessOptions {
+  tool: 'rename'
+  renameMode: RenameMode
+  prefix: string
+  startIndex: number
+  padLength: number
+  separator: string
+  findText: string
+  replaceText: string
+}
+
 export type ToolOptions =
   | CompressOptions
   | ConvertOptions
@@ -138,6 +153,7 @@ export type ToolOptions =
   | WatermarkOptions
   | StyleOptions
   | MergeOptions
+  | RenameOptions
 
 export interface ProcessResult {
   inputPath?: string

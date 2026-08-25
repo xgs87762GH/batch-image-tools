@@ -3,6 +3,7 @@ import CompressPanel from './CompressPanel'
 import ConvertPanel from './ConvertPanel'
 import CropPanel from './CropPanel'
 import MergePanel from './MergePanel'
+import RenamePanel from './RenamePanel'
 import ResizePanel from './ResizePanel'
 import RotatePanel from './RotatePanel'
 import StylePanel from './StylePanel'
@@ -100,6 +101,15 @@ export default function ToolPanel({
           disabled={disabled}
           onChange={onChange}
           onPickOutputDir={onPickOutputDir}
+        />
+      )
+    case 'rename':
+      return (
+        <RenamePanel
+          options={options as Extract<ToolOptions, { tool: 'rename' }>}
+          sampleName={previewImage?.name}
+          disabled={disabled}
+          onChange={onChange}
         />
       )
     default:

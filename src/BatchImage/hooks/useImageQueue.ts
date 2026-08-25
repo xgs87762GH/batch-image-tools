@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import type { EnterAction, ImageItem } from '../types'
-import { resolveEnterPaths } from '../utils'
+import type { EnterAction, ImageItem, ProcessResult } from '../types'
+import { pathBasename, resolveEnterPaths } from '../utils'
 
 export function useImageQueue(enterAction: EnterAction) {
   const [images, setImages] = useState<ImageItem[]>([])
@@ -49,6 +49,35 @@ export function useImageQueue(enterAction: EnterAction) {
     setImages([])
   }, [])
 
+  const applyPathUpdates = useCallback((results: ProcessResult[]) => {
+    const map = new Map<string, string>()
+    for (const item of results) {
+      if (item.success && item.inputPath && item.outputPath && item.inputPath !== item.outputPath) {
+        map.set(item.inputPath, item.outputPath)
+      }
+    }
+    if (map.size === 0) return
+
+    setImages((prev) =>
+      prev.map((image) => {
+        const nextPath = map.get(image.path)
+        if (!nextPath) return image
+        return {
+          ...image,
+          path: nextPath,
+          name: pathBasename(nextPath)
+        }
+      })
+    )
+  }, [])
+
+  const reset = useCallback(() => {
+    setImages([])
+    setRecursive(true)
+    setError('')
+    setLoading(false)
+  }, [])
+
   const handleEnterAction = useCallback(() => {
     const paths = resolveEnterPaths(enterAction)
     if (paths.length > 0) {
@@ -66,6 +95,8 @@ export function useImageQueue(enterAction: EnterAction) {
     loadImages,
     removeImage,
     clearImages,
+    applyPathUpdates,
+    reset,
     handleEnterAction
   }
 }

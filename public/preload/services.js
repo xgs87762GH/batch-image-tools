@@ -5,6 +5,7 @@ const { getExtension, isImageFile } = require('./lib/paths')
 const { collectImagesFromPaths } = require('./lib/collect')
 const { processOneImage } = require('./processors/single')
 const { processMerge } = require('./processors/merge')
+const { renameOneImage } = require('./processors/rename')
 
 function saveBase64Image(base64Url) {
   const match = /^data:image\/([a-z0-9+]+);base64,/i.exec(base64Url)
@@ -45,5 +46,6 @@ window.services = {
   },
 
   processOne: processOneImage,
-  processMerge
+  processMerge,
+  renameOne: renameOneImage
 }

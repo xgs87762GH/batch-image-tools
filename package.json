@@ -1,6 +1,6 @@
 {
   "name": "batch-image-tools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "批量压缩、格式转换、缩放图片",
   "type": "module",
   "scripts": {

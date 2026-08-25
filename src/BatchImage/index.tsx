@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createDefaultOptions, getToolDefinition } from './config/tools'
+import { createDefaultOptionsMap, getToolDefinition } from './config/tools'
 import ActionBar from './components/layout/ActionBar'
+import ErrorBanner from './components/layout/ErrorBanner'
 import FileTable from './components/layout/FileTable'
+import ResultBanner from './components/layout/ResultBanner'
 import Sidebar from './components/layout/Sidebar'
 import ToolPanel from './components/panels/ToolPanel'
 import { useBatchProcess } from './hooks/useBatchProcess'
 import { useImageQueue } from './hooks/useImageQueue'
 import type { EnterAction, ToolId, ToolOptions } from './types'
-import { formatBytes, pathBasename, savingsPercent } from './utils'
+import { formatBytes } from './utils'
 import { pickDirectory, pickImageFiles, pickImageFolder, pickWatermarkImage } from './utils/filePicker'
 import './index.css'
 
@@ -15,16 +17,7 @@ export type { EnterAction } from './types'
 
 export default function BatchImage({ enterAction }: { enterAction: EnterAction }) {
   const [activeTool, setActiveTool] = useState<ToolId>('compress')
-  const [optionsMap, setOptionsMap] = useState<Record<ToolId, ToolOptions>>(() => ({
-    compress: createDefaultOptions('compress'),
-    convert: createDefaultOptions('convert'),
-    resize: createDefaultOptions('resize'),
-    rotate: createDefaultOptions('rotate'),
-    crop: createDefaultOptions('crop'),
-    watermark: createDefaultOptions('watermark'),
-    style: createDefaultOptions('style'),
-    merge: createDefaultOptions('merge')
-  }))
+  const [optionsMap, setOptionsMap] = useState<Record<ToolId, ToolOptions>>(createDefaultOptionsMap)
 
   const {
     images,
@@ -36,10 +29,12 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
     loadImages,
     removeImage,
     clearImages,
+    applyPathUpdates,
+    reset: resetQueue,
     handleEnterAction
   } = useImageQueue(enterAction)
 
-  const { processing, progress, results, runProcess } = useBatchProcess()
+  const { processing, progress, results, setResults, reset: resetProcess, runProcess } = useBatchProcess()
   const activeOptions = optionsMap[activeTool]
   const toolDef = getToolDefinition(activeTool)
 
@@ -50,6 +45,13 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
   const updateOptions = useCallback((next: ToolOptions) => {
     setOptionsMap((prev) => ({ ...prev, [next.tool]: next }))
   }, [])
+
+  const handleReset = useCallback(() => {
+    resetQueue()
+    resetProcess()
+    setOptionsMap(createDefaultOptionsMap())
+    setActiveTool('compress')
+  }, [resetProcess, resetQueue])
 
   const pickOutputDir = useCallback(async () => {
     const dir = await pickDirectory('选择输出目录')
@@ -86,6 +88,9 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
     if (result && 'message' in result && result.message) {
       setError(result.message)
     }
+    if (activeOptions.tool === 'rename' && result && 'results' in result && Array.isArray(result.results)) {
+      applyPathUpdates(result.results)
+    }
   }
 
   const handleOpenLastOutput = () => {
@@ -110,12 +115,23 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
             <p>{toolDef.description}</p>
           </div>
         </div>
-        {images.length > 0 && (
-          <div className="batch-app__stat">
-            <span className="batch-app__stat-count">{images.length}</span>
-            <span className="batch-app__stat-label">张 · {formatBytes(totalInputSize)}</span>
-          </div>
-        )}
+        <div className="batch-app__header-actions">
+          {images.length > 0 && (
+            <div className="batch-app__stat">
+              <span className="batch-app__stat-count">{images.length}</span>
+              <span className="batch-app__stat-label">张 · {formatBytes(totalInputSize)}</span>
+            </div>
+          )}
+          <button
+            type="button"
+            className="btn btn--ghost batch-app__reset"
+            onClick={handleReset}
+            disabled={processing || loading}
+            title="清空队列、结果与参数，恢复初始状态"
+          >
+            重置
+          </button>
+        </div>
       </header>
 
       <div className="batch-app__body">
@@ -152,29 +168,14 @@ export default function BatchImage({ enterAction }: { enterAction: EnterAction }
             />
           </section>
 
-          {results.length > 0 && (
-            <section className="result-card">
-              <div className="result-card__head">
-                <span>
-                  成功 {results.filter((item) => item.success).length}/{results.length}
-                </span>
-                <button type="button" className="link-btn" onClick={handleOpenLastOutput}>
-                  在文件夹中显示
-                </button>
-              </div>
-              <ul>
-                {results.slice(0, 6).map((item) => (
-                  <li key={item.inputPath || item.outputPath} className={item.success ? 'ok' : 'fail'}>
-                    {item.success
-                      ? `${pathBasename(item.inputPath || item.outputPath || '')} · ${formatBytes(item.inputSize || 0)} → ${formatBytes(item.outputSize || 0)} (${savingsPercent(item.inputSize || 0, item.outputSize || 0)}%)`
-                      : item.error}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <ResultBanner
+            results={results}
+            mode={activeTool === 'rename' ? 'rename' : 'process'}
+            onOpenInFolder={handleOpenLastOutput}
+            onDismiss={() => setResults([])}
+          />
 
-          {error && <div className="batch-app__error"><span>!</span>{error}</div>}
+          <ErrorBanner message={error} onDismiss={() => setError('')} />
         </main>
       </div>
 

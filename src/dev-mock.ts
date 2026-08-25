@@ -43,6 +43,11 @@ export function setupDevMock() {
           success: false,
           error: '请在 ZTools 中打开插件以使用图片处理功能',
         }),
+        renameOne: async (inputPath) => ({
+          inputPath,
+          success: false,
+          error: '请在 ZTools 中打开插件以使用图片处理功能',
+        }),
       }
     }
   }

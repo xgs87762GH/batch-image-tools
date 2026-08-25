@@ -3,6 +3,7 @@ import type {
   ConvertOptions,
   CropOptions,
   MergeOptions,
+  RenameOptions,
   ResizeOptions,
   RotateOptions,
   StyleOptions,
@@ -20,7 +21,8 @@ export const TOOLS: ToolDefinition[] = [
   { id: 'crop', label: '裁剪图片', icon: '裁', description: '固定比例居中裁剪', minImages: 1, batchMode: 'single' },
   { id: 'watermark', label: '添加水印', icon: '印', description: '文字或图片水印', minImages: 1, batchMode: 'single' },
   { id: 'style', label: '圆角边框', icon: '饰', description: '圆角、边框与边距', minImages: 1, batchMode: 'single' },
-  { id: 'merge', label: '合并图片', icon: '合', description: '长图 / PDF / GIF', minImages: 2, batchMode: 'merge' }
+  { id: 'merge', label: '合并图片', icon: '合', description: '长图 / PDF / GIF', minImages: 2, batchMode: 'merge' },
+  { id: 'rename', label: '批量重命名', icon: '名', description: '序号模板或查找替换', minImages: 1, batchMode: 'single' }
 ]
 
 export const FORMAT_OPTIONS = [
@@ -159,9 +161,29 @@ export function createDefaultOptions(tool: ToolId): ToolOptions {
         ...baseOutput,
         suffix: '_merged'
       } satisfies MergeOptions
+    case 'rename':
+      return {
+        tool: 'rename',
+        renameMode: 'sequence',
+        prefix: 'image',
+        startIndex: 1,
+        padLength: 3,
+        separator: '_',
+        findText: '',
+        replaceText: '',
+        ...baseOutput,
+        suffix: ''
+      } satisfies RenameOptions
     default:
       return createDefaultOptions('compress')
   }
+}
+
+export function createDefaultOptionsMap(): Record<ToolId, ToolOptions> {
+  return Object.fromEntries(TOOLS.map((item) => [item.id, createDefaultOptions(item.id)])) as Record<
+    ToolId,
+    ToolOptions
+  >
 }
 
 export function getToolDefinition(tool: ToolId) {
