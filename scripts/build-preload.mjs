@@ -9,6 +9,6 @@ if (!fs.existsSync(distPreload)) {
   process.exit(1)
 }
 
-console.log('Installing sharp into dist/preload ...')
+console.log('Installing preload dependencies into dist/preload ...')
 execSync('npm install --omit=dev', { cwd: distPreload, stdio: 'inherit' })
 console.log('Preload dependencies ready.')

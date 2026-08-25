@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/build-preload.mjs"
+    "setup": "npm install --ignore-scripts && node scripts/setup-preload.mjs",
+    "build": "node scripts/clean-build.mjs && tsc && vite build && node scripts/build-preload.mjs",
+    "pack": "npm run build && node scripts/pack-plugin.mjs",
+    "clean:legacy": "node scripts/remove-legacy-dirs.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

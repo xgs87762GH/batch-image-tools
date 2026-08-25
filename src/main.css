@@ -1,59 +1,57 @@
 :root {
-  --blue: rgb(88, 164, 246);
-  --light: #fff;
+  --layui-primary: #1e9fff;
+  --layui-success: #16b777;
+  --layui-warning: #ffb800;
+  --layui-danger: #ff5722;
+  --layui-bg: #f2f2f2;
+  --layui-card: #ffffff;
+  --layui-border: #e6e6e6;
+  --layui-text: #333333;
+  --layui-text-muted: #999999;
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
+  background: var(--layui-bg);
+  color: var(--layui-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 button {
   border: none;
-  background: none var(--blue);
-  color: var(--light);
-  line-height: 2.5;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s, background 0.2s;
 }
 
 button:disabled {
-  filter: grayscale(1);
+  filter: grayscale(0.2);
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 button:not(:disabled):active {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
-textarea {
-  display: block;
-  margin: 0;
-}
-
-@media (prefers-color-scheme: light) {
-  body {
-    background-color: #f4f4f4;
-  }
-  ::-webkit-scrollbar-track-piece {
-    background-color: #f4f4f4;
-  }
-  ::-webkit-scrollbar-thumb {
-    border-color: #f4f4f4;
-  }
+.dev-hint {
+  padding: 8px 14px;
+  font-size: 12px;
+  color: #8a6d00;
+  background: rgba(255, 184, 0, 0.12);
+  border-bottom: 1px solid rgba(255, 184, 0, 0.25);
+  text-align: center;
 }
 
 @media (prefers-color-scheme: dark) {
-  &::-webkit-scrollbar-track-piece {
-    background-color: #303133;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: #666;
-    border-color: #303133;
-  }
   body {
-    background-color: #303133;
-    color: #fff;
+    background: #1f1f1f;
+    color: #ececec;
+  }
+
+  .dev-hint {
+    color: #ccc;
+    background: rgba(255, 184, 0, 0.1);
   }
 }
